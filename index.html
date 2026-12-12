@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AutoReel · NexFounders</title><link rel="stylesheet" href="style.css">
+<header><strong>◩ AutoReel</strong><span> NEXFOUNDERS &nbsp; / &nbsp; STUDIO</span><small id="connection">Checking account…</small></header>
+<main><section><h1>Make a Reel</h1><p>Start with a lesson or write one scene per line.</p>
+<fieldset id="controls">
+<label>Workshop collection<select id="sample"></select></label>
+<label>Topic or verified notes<input id="topic" maxlength="250"></label><button id="draft">Draft with local Ollama</button>
+<div><label>Brand<input id="brand" value="NexFounders" maxlength="22"></label><label>Palette<select id="theme"><option value="#d6ff65">Citron</option><option value="#ffc0a9">Apricot</option><option value="#a9cfff">Ice</option></select></label></div>
+<label>Script · 2–10 scenes<textarea id="script" rows="7"></textarea></label>
+<label>Caption and hashtags<textarea id="caption" rows="3" maxlength="1800"></textarea></label>
+<details><summary>Background photo and sound</summary>
+<label>Use a photo you own<input type="file" id="photo" accept="image/jpeg,image/png"></label>
+<label><input type="checkbox" id="voice"> Windows narration</label>
+<label><input type="checkbox" id="beat" checked> Original synth loop</label></details>
+<button class="main" id="render">Render vertical video →</button></fieldset>
+<p role="status" id="status">Keep this tab visible during export.</p></section>
+<aside><canvas width="1080" height="1920" id="screen"></canvas><video hidden id="player" controls playsinline></video>
+<div><a hidden id="save">Save video</a><a hidden id="cover" download="cover.png">Cover PNG</a><button id="copy">Copy caption</button></div>
+<details><summary>Approve and schedule</summary><p>Blank time means publish now. Keep the server running.</p>
+<label>Local date and time<input id="due" type="datetime-local"></label><button id="queue" disabled>Approve for Instagram</button></details>
+</aside></main>
+<footer><h2>Publishing history</h2><p id="dm"></p><button id="refresh">Refresh status</button><section id="jobs"></section></footer>
+<script src="app.js"></script></html>
+
