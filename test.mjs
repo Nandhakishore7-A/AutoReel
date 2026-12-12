@@ -35,3 +35,34 @@ test('one exact keyword reply per person, ignore old and own comments',async()=>
   await ig.comments((m,u)=>!seen.has(u)&&seen.add(u))
   assert.equal(sent,1)
 })
+
+test('identity check fails closed on mismatch',async()=>{
+  const ig=instagram(env,async()=>Response.json({user_id:'2',username:'demo'}))
+  await assert.rejects(ig.verify(),/match/)
+})
+test('identity check uses the authorized Instagram account',async()=>{
+  const ig=instagram(env,async(url,options)=>{
+    assert.equal(options.redirect,'error')
+    assert.ok(!url.includes(env.IG_TOKEN))
+    return Response.json({user_id:'1',username:'demo'})
+  })
+  assert.equal(await ig.verify(),'demo')
+})
+test('ignore comments before activation and cap each polling pass',async()=>{
+  const now=Date.now()
+  const events=Array.from({length:7},(_,i)=>({from:{id:String(i+40)},id:String(i+10),text:'START',timestamp:new Date(i?now:now-5000).toISOString()}))
+  const sent=[]
+  const ig=instagram({...env,DM_LIVE:'true',DM_START:now-3000,DM_MEDIA:'3',DM_KEYWORD:'start',DM_TEXT:'Example'},async(url,options)=>{
+    if(!options.method)return Response.json({data:events})
+    assert.equal(options.headers['Content-Type'],'application/json')
+    const payload=JSON.parse(options.body)
+    assert.equal(payload.message.text,'Example')
+    sent.push(payload.recipient.comment_id)
+    return Response.json({message_id:'34'})
+  })
+  await ig.comments(()=>true,now)
+  assert.deepEqual(sent,['11','12','13'])
+})
+test('reply switch is off without explicit activation',async()=>{
+  await instagram({...env,DM_MEDIA:'5',DM_TEXT:'Demo',DM_KEYWORD:'hello'},assert.fail).comments(()=>true)
+})

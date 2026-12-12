@@ -1,53 +1,40 @@
-# AutoReel · NexFounders
+# AutoReel
 
-A local, single-user Instagram workshop kit. Start with a short script, create a vertical video and review it before scheduling. **Beta** — use a test account for live integration checks.
+A local studio for turning short scripts into vertical videos. **Demo mode is the default.** No account, subscription, remote server or API key is required to create a clip or simulate a keyword reply.
 
-[Download ZIP](https://github.com/Nandhakishore7-A/AutoReel/archive/refs/heads/main.zip) · [Instagram developer documentation](https://developers.facebook.com/docs/instagram-platform/)
+## Quick start on Windows and macOS
 
-## Make a video without any credentials
+1. On GitHub select **Code → Download ZIP**. Extract the ZIP and open the extracted folder.
+2. Open **index.html** in a recent desktop Chrome or Edge browser. This standalone version cannot access Instagram.
+3. Pick a lesson. Change the brand, script, caption and hashtags. Each line is one scene. Use 2–10 lines, up to 120 characters per line. Topic changes affect AI drafting only.
+4. Optionally add a photo you own. Click **Render vertical video**. Keep this tab visible and the computer awake. Rendering takes about the duration of the clip.
+5. Play the preview. Click **Save video**, **Cover PNG** and **Copy caption**. Save before editing or closing the tab. If clipboard permission is blocked, select and copy manually.
+6. Scroll to **Comment to DM**. Try STARTUP, then an unrelated word. The simulation sends nothing.
+7. A browser with H.264 and AAC support can create an MP4. If it selects WebM, use another supported browser or convert for manual posting. Live scheduling accepts MP4 up to 40 MiB. The cover download is for manual use.
 
-1. Download the ZIP. Right-click it and choose **Extract All**. Open the extracted folder.
-2. Open **index.html** in desktop Edge or Chrome. Choose one of ten founder lessons. Change the brand and colours.
-3. Edit the script. Each line is one scene. Use 2–10 lines, up to 120 characters each. The topic field is for AI drafts only. Edit the caption separately when changing the script.
-4. Optionally add a JPG or PNG you have permission to use. Leave narration off for the first run.
-5. Click **Render vertical video**. Keep the tab visible until it finishes. Rendering takes about the length of the video. Play the result and check text, facts and audio.
-6. Save the video and cover. Copy your caption. If clipboard permission is blocked, select the text and copy manually. Save your work before closing or changing the script.
-7. Upload manually in Instagram or continue below. The browser chooses MP4 with H.264/AAC where available. WebM fallback requires external conversion before Instagram upload. The downloaded cover is for manual use.
+## Optional local server
 
-## Start local automation
+Install [Node.js 24 LTS](https://nodejs.org/). Windows users can double-click **START.bat**. On macOS open Terminal, type `cd ` with a trailing space, drag the extracted folder into Terminal, press Return and run `node server.mjs`. Open http://127.0.0.1:4783/ in Chrome or Edge. Stop with Ctrl+C. No npm install is needed.
 
-Install [Node.js 24 LTS](https://nodejs.org/) once. Double-click **START.bat** on Windows or run `node server.mjs` from the extracted folder. Open http://127.0.0.1:4783/ and keep the terminal running. There are no npm dependencies. Close with Ctrl+C.
+- To draft from a topic, install [Ollama](https://ollama.com/) and run `ollama pull llama3.2:3b`. Start Ollama, enter verified notes and click **Draft with local Ollama**. Check every claim.
+- Optional Windows speech requires PowerShell and a working installed System.Speech voice. If speech fails, uncheck narration. The background music is synthesized locally.
+- Treat this like a personal desktop app. Keep the folder private, preferably outside shared or synced drives. Never expose the port, tunnel it or share one installation.
 
-- **Drafting** — install [Ollama](https://ollama.com/), run `ollama pull llama3.2:3b` and start Ollama. Enter notes and click **Draft with local Ollama**. Check accuracy before using. Change OLLAMA_MODEL to another installed model if needed.
-- **Narration** — enable Windows narration under sound. Requires Windows PowerShell, System.Speech and a working installed voice. If unavailable, turn it off. Each line is spoken separately. The backing loop is synthesized in your browser.
-- **Privacy** — use a private folder outside shared or synced drives. The server reads credentials from .env and keeps jobs in data/studio.sqlite. Both are plaintext. Never upload your working folder, database or token. Distribute the original GitHub ZIP instead.
+## Optional real Instagram test
 
-## Connect one Instagram professional account
+1. Use your own professional Creator or Business test account. At [Meta for Developers](https://developers.facebook.com/apps/) create or select an app, set up **Instagram API with Instagram Login**, add the account as an authorized tester if required and accept its invitation.
+2. In Instagram API setup authorize the account and generate an **Instagram user access token**. Copy the numeric Instagram user ID for the same account. Do not use the app ID, username, password or a Facebook Page token.
+3. Check permissions in [Meta's current documentation](https://developers.facebook.com/docs/instagram-platform/). The relevant scopes include instagram_business_basic, instagram_business_content_publish, instagram_business_manage_comments and instagram_business_manage_messages. Insights require the applicable insights permission. Test roles, app review, access level and token expiry affect availability.
+4. In the local server page expand **Connect Instagram**. Enter the ID and token only there. Decline browser password saving. Click **Verify account**. Check the returned username. This read-only check cannot prove write access.
+5. Render a short MP4, check the content, then open **Approve and schedule**. Select local time or leave blank for now. Confirm only if you want a real post. Refresh history to see the result. Leave the server awake. Cancel queued jobs before they start. After a restart, paused jobs require explicit resumption. Overdue jobs can publish immediately on resume.
+6. If a job says **verify**, check Instagram before archiving it. AutoReel never automatically retries an uncertain post. A successful job supplies its real media ID to the Reel selector. Use **Insights** when available.
+7. To test private replies, describe the keyword and expected reply in the caption. Select the published Reel, review the keyword and private reply, then click **Enable live replies** and confirm. Only enable for a Reel you own. From a different authorized test account leave one new exact keyword comment. Allow a few minutes and check message requests. Click **Stop replies** when done. Changing fields alone does not update a live rule.
+8. Stop the server to disconnect. Closing a browser tab alone does not stop it. The app stores no token in files or browser storage. Renew expired credentials through Meta. Never submit your credentials to chat, GitHub, bug reports or screenshots.
 
-1. Use a professional test account you control. In [Meta for Developers](https://developers.facebook.com/apps/), create an app with the Instagram API and **Instagram Login**. Add the test account to the appropriate app role and accept its invitation.
-2. Authorize the account. Request instagram_business_basic and instagram_business_content_publish. For additional features request instagram_business_manage_comments, instagram_business_manage_messages and instagram_business_manage_insights as appropriate. Check current requirements in Meta's dashboard. External accounts may require App Review and advanced access.
-3. Obtain the Instagram user ID and Instagram user access token for that same account from your app setup. Never use your password. Do not paste credentials in issues or screenshots.
-4. In File Explorer enable file extensions. Copy **.env.example** to **.env** in this folder. Edit the copy in a text editor. Set IG_ID and IG_TOKEN. Set LIVE=true only when ready. Leave DM_LIVE=false. Restart the studio. Verify the numeric account shown.
-5. Render a short MP4 under 40 MiB. Review it, then open **Approve and schedule**. Pick a future local time or leave blank to publish now. Check the account and confirm. A live confirmation can create a public post.
-6. Refresh history. Cancel only while queued. Keep the laptop awake and online. Overdue jobs run when the server restarts with the same account enabled. A failed or interrupted job goes to **verify**. Check Instagram before archiving it or making another attempt. An expired token needs replacement and a restart.
-7. After a successful post, use **Insights** for the available metrics. Record the actual Instagram permalink and results separately. The ten examples are scripts, not published posts.
+## Limits and checks
 
-## Optional private comment replies
-
-Set DM_MEDIA to one owned Reel's numeric media ID, DM_KEYWORD to a word such as STARTUP, and DM_TEXT to the promised resource. Announce the keyword and expected reply in your caption. Only then set DM_LIVE=true and restart. This also requires LIVE=true. Existing qualifying comments from the previous 24 hours can trigger immediately.
-
-The worker checks the first 50 comments about every two minutes. It sends up to three replies per pass, one per author per configured media ID, for exact case-insensitive matches only. Missing sender IDs are skipped. Claims are recorded before sending to reduce duplicates, so a failed delivery can be missed. Stop the server and disable DM_LIVE to stop polling. This is a limited private reply workflow, with no unsolicited outreach, ongoing chatbot or inbox monitoring.
-
-## Tests and operating limits
-
-Run from this folder with Node 24.
-
-- `node --test test.mjs` exercises simulated Meta responses, upload origin restrictions, error handling and reply selection.
-- `node smoke.mjs` starts a separate test server with an empty database and checks origin restrictions, disabled publishing and traffic throttling.
-- For a manual acceptance test, render two short scenes. Confirm both play back, verify the downloaded file and then try one supervised test post and one keyword reply.
-
-The loopback server accepts 16 simultaneous connections, limits HTTP requests to 120 per minute and serializes API work. Up to 12 pending or uncertain videos fit in the queue. Posts are spaced at least a minute apart within a running session. Exact video bytes are deduplicated. These local limits do not guarantee Meta quota compliance. Review failures manually.
-
-Use one installation per person. Never expose port 4783, tunnel the server or run it as shared hosting. Anyone with access to your machine could read its files or control it. Protect your device, revoke leaked tokens and delete private data when finished. Deleting the database also clears queued work and reply deduplication history. Disable live automation before resetting.
-
-This version uses a browser renderer and a Node worker. It has no automatic web research, stock footage search, n8n requirement, managed OAuth flow or cloud service. Live API compatibility and account permissions must be validated before a workshop.
+- One local account and one active reply rule. Polling checks the first 50 comments roughly every two minutes when the worker is free. Only comments since activation and under 24 hours old qualify. Up to three replies per pass. One attempt per author per Reel. Comments with missing sender IDs, older pages and failed sends can be missed. No unsolicited messaging or general inbox bot.
+- The server binds to loopback, limits connections to 16, accepts up to 120 requests per minute and serializes API work. Up to 12 pending or uncertain videos. Exact files are deduplicated. Posts are spaced at least a minute apart within one session. These local controls cannot guarantee Meta quota compliance.
+- Private SQLite data under data/ includes captions, account and media IDs, pending videos and hashed reply claims. It is not encrypted. Distribute a fresh GitHub ZIP, never a used installation. The app ignores old .env files. Remove old credentials from your computer separately.
+- Run `node --test test.mjs` for simulated API tests and `node smoke.mjs` for HTTP checks. Run `node video-test.mjs "path-to-browser-executable"` for browser export and decoding. GitHub Actions runs these checks with synthetic inputs and no Instagram credentials.
+- This is a single-user beta. Test an actual post and reply before teaching the live integration. No Instagram results or audience metrics are bundled.

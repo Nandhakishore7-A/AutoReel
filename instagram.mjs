@@ -18,6 +18,11 @@ export function instagram(env,request=fetch,sleep=delay){
       ...(body?{method:'POST',body:new URLSearchParams(body)}:{})
     })
   }
+  async function verify(){
+    const me=await graph('me?fields=user_id,username')
+    check(String(me.user_id)===id,'Token and Instagram account ID do not match')
+    return me.username
+  }
   async function publish(bytes,caption){
     const c=await graph(id+'/media',{media_type:'REELS',upload_type:'resumable',caption})
     check(validId(c.id)&&new URL(c.uri).origin==='https://rupload.facebook.com','Unexpected upload endpoint')
@@ -41,14 +46,17 @@ export function instagram(env,request=fetch,sleep=delay){
     let count=0
     for(const c of data){
       const age=now-Date.parse(c.timestamp)
-      if(!(age>=0&&age<86400000)||!validId(c.id)||!validId(c.from?.id)||c.from.id===id)continue
+      if(!(age>=0&&age<86400000&&Date.parse(c.timestamp)>=(env.DM_START||0))||!validId(c.id)||!validId(c.from?.id)||c.from.id===id)continue
       if(c.text?.trim().toLowerCase()!==env.DM_KEYWORD.trim().toLowerCase())continue
       if(!claim(env.DM_MEDIA,c.from.id))continue
-      await graph(id+'/messages',{recipient:JSON.stringify({comment_id:c.id}),message:JSON.stringify({text:env.DM_TEXT.slice(0,900)})})
+      await call('https://graph.instagram.com/v27.0/'+id+'/messages',{
+        method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+        body:JSON.stringify({recipient:{comment_id:c.id},message:{text:env.DM_TEXT.slice(0,900)}})
+      })
       if(++count===3)break
     }
   }
-  return {enabled,dm:!!dm,publish,comments,insights:media=>{
+  return {enabled,verify,dm:!!dm,publish,comments,insights:media=>{
     check(validId(media))
     return graph(media+'/insights?metric=views,reach,saved,shares')
   }}

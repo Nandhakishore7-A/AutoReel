@@ -120,7 +120,9 @@ action('render',async()=>{
     paint(0,.35);$('cover').href=canvas.toDataURL()
     stream=canvas.captureStream(30);stream.addTrack(out.stream.getAudioTracks()[0])
     const rec=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:3000000}),chunks=[]
+    let timer
     const done=new Promise((resolve,reject)=>{
+      timer=setTimeout(()=>reject(Error('Export timed out. Keep this tab in front and try again.')),total*1000+30000)
       rec.ondataavailable=e=>chunks.push(e.data)
       rec.onerror=()=>reject(Error('Encoding failed. Try a shorter clip.'))
       rec.onstop=resolve
@@ -143,10 +145,11 @@ action('render',async()=>{
       say('Rendering '+Math.min(100,Math.floor(100*elapsed/total))+'% · Stay on this tab')
       while(i<durations.length-1&&elapsed>=durations[i])elapsed-=durations[i++]
       paint(i,Math.min(1,elapsed/durations[i]))
+      if(rec.state==='inactive')return
       if(audio.currentTime>=start+total)rec.stop()
       else frame=requestAnimationFrame(draw)
     }
-    draw();await done
+    try{draw();await done}finally{clearTimeout(timer)}
     const mp4=mimeType.startsWith('video/mp4')
     blob=new Blob(chunks,{type:mimeType.split(';')[0]})
     if(blob.size<1000)throw Error('Video empty. Check browser encoder.')
@@ -159,10 +162,49 @@ action('render',async()=>{
     cancelAnimationFrame(frame);stream?.getTracks().forEach(t=>t.stop());await audio.close();$('controls').disabled=false
   }
 })
+action('simulate',()=>{
+  const key=$('keyword').value.trim().toLowerCase()
+  $('result').textContent=key&&key===$('comment').value.trim().toLowerCase()&&$('reply').value.trim()?'Preview only · '+$('reply').value:'No reply. Use an exact keyword and non-empty message.'
+})
+if(location.protocol==='file:'){
+  $('auth').hidden=true
+  $('draft').disabled=$('voice').disabled=true
+  $('connection').title='Run the local server for Instagram'
+}
+action('connect',async()=>{
+  $('connect').disabled=true
+  $('verified').textContent='Verifying with Meta…'
+  try{
+    const credentials={id:$('igid').value.trim(),token:$('token').value.trim()}
+    $('token').value=''
+    const result=await api('connect',credentials)
+    $('verified').textContent='Connected to @'+result.name+'. Stop the local server to disconnect.'
+    await refresh()
+  }catch(e){$('verified').textContent=e.message;$('connect').disabled=false}
+})
+async function replies(enable){
+  const media=$('media').value,keyword=$('keyword').value.trim(),text=$('reply').value.trim()
+  if(enable&&(!media||!keyword||!text))return $('feedback').textContent='Choose a published Reel and enter both fields.'
+  if(enable&&!confirm('Send private replies to new exact '+keyword+' comments on Reel '+media+'? Message: '+text))return
+  try{
+    await api('replies',{enable,media,keyword,text})
+    $('feedback').textContent=enable?'Listening for new comments. Changes require enabling again.':'Stopped.'
+    await refresh()
+  }catch(e){$('feedback').textContent=e.message}
+}
+action('enable',()=>replies(true))
+action('disable',()=>replies(false))
 async function refresh(){
   const s=await api('status')
   account=s.account;$('connection').textContent=account?'Live · '+account:'Local only'
   $('dm').textContent='Keyword replies · '+s.dmStatus
+  $('live').hidden=!account
+  $('connect').disabled=!!account
+  $('queue').disabled=!account||blob?.type!=='video/mp4'||blob.size>41943040
+  const selected=$('media').value
+  $('media').replaceChildren(new Option('Choose a published Reel',''))
+  for(const j of s.jobs)if(j.media)$('media').add(new Option(j.media+' · '+j.caption.slice(0,40),j.media))
+  $('media').value=selected
   $('jobs').replaceChildren()
   for(const j of s.jobs){
     const row=document.createElement('article')
@@ -172,7 +214,12 @@ async function refresh(){
       archive.onclick=async()=>{if(confirm('Have you checked Instagram? This releases the queued file and allows another attempt.')){await api('archive',{id:j.id});await refresh()}}
       row.append(' ',archive)
     }
-    if(j.state==='queued'||j.media){
+    if(j.state==='paused'){
+      const resume=document.createElement('button');resume.textContent='Resume'
+      resume.onclick=async()=>{if(confirm('Resume this post? Overdue posts can publish immediately.')){await api('resume',{id:j.id});await refresh()}}
+      row.append(' ',resume)
+    }
+    if(['queued','paused'].includes(j.state)||j.media){
       const b=document.createElement('button');b.textContent=j.media?'Insights':'Cancel'
       b.onclick=async()=>{try{
         if(j.media)b.textContent=(await api('metrics',{media:j.media})).map(m=>m.name+' '+m.values[0].value).join(' · ')

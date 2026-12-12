@@ -5,3 +5,6 @@ node_modules/
 *.mp4
 *.wav
 *.log
+*.log
+*.zip
+*.sqlite*

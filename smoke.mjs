@@ -16,6 +16,8 @@ try{
   assert.equal((await post('/status',{origin:'https://example.org'})).status,403)
   assert.equal((await (await post('/status')).json()).account,null)
   assert.equal((await post('/queue')).status,400)
+  assert.equal((await post('/replies')).status,400)
+  assert.equal((await post('/connect')).status,400)
   const results=[]; for(let i=0;i<13;i++)results.push(...await Promise.all(Array.from({length:10},()=>fetch(origin+'/style.css').then(r=>r.status).catch(()=>0))))
   assert.ok(results.includes(429))
   console.log('HTTP checks passed, throttled:',results.filter(n=>n===429).length)
